@@ -9,25 +9,39 @@
         <p>Join the platform to get started.</p>
         <form method="POST" action="{{ url_for('signup') }}" class="auth-form">
             <div class="form-group">
-                <label for="signup-username">Username</label>
-                <input type="text" id="signup-username" name="username" required>
+                <label for="role">I am a:</label>
+                <select id="role" name="role" required onchange="toggleSignupFields()">
+                    <option value="" disabled selected>Select your role</option>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" required>
             </div>
             <div class="form-group">
                 <label for="email">Email</label>
                 <input type="email" id="email" name="email" required>
             </div>
             <div class="form-group">
-                <label for="signup-password">Password</label>
-                <input type="password" id="signup-password" name="password" required>
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
             </div>
-            <div class="form-group">
-                <label for="role">I am a:</label>
-                <select id="role" name="role" required>
-                    <option value="" disabled selected>Select your role</option>
-                    <option value="student">Student</option>
-                    <option value="teacher">Teacher</option>
-                </select>
+
+            <div id="student-fields" class="dynamic-fields" style="display: none;">
+                <div class="form-group">
+                    <label for="roll_no">Roll Number</label>
+                    <input type="text" id="roll_no" name="roll_no">
+                </div>
             </div>
+            <div id="teacher-fields" class="dynamic-fields" style="display: none;">
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <input type="text" id="department" name="department">
+                </div>
+            </div>
+
             <button type="submit" class="btn-primary">Sign Up</button>
         </form>
         <div class="auth-switch">
@@ -35,5 +49,30 @@
         </div>
     </div>
 </div>
+
+
+<script>
+    function toggleSignupFields() {
+        const role = document.getElementById('role').value;
+        const studentFields = document.getElementById('student-fields');
+        const teacherFields = document.getElementById('teacher-fields');
+        const rollNoInput = document.getElementById('roll_no');
+        const departmentInput = document.getElementById('department');
+
+        studentFields.style.display = 'none';
+        teacherFields.style.display = 'none';
+        rollNoInput.required = false;
+        departmentInput.required = false;
+
+        if (role === 'student') {
+            studentFields.style.display = 'block';
+            rollNoInput.required = true; 
+        } else if (role === 'teacher') {
+            teacherFields.style.display = 'block';
+            departmentInput.required = true; 
+        }
+    }
+    document.addEventListener('DOMContentLoaded', toggleSignupFields);
+</script>
 {% endblock %}
 
