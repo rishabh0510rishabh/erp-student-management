@@ -6,7 +6,6 @@ import os
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
 
-
 DATABASE = 'college.db'
 
 def get_db_connection():
@@ -34,38 +33,38 @@ def init_db_command():
 
 @app.route('/')
 def index():
-    
     if 'user_id' in session:
         return redirect(url_for('dashboard'))
     return redirect(url_for('login'))
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-    """Handles user login."""
+    """Handles role-based login for students and faculty."""
     if 'user_id' in session:
         return redirect(url_for('dashboard'))
 
     if request.method == 'POST':
-        username = request.form['username']
+        email = request.form['username'] 
         password = request.form['password']
-        role = request.form['role'] 
-
+        role = request.form['role']
+        
         conn = get_db_connection()
-      
-        user = conn.execute(
-            'SELECT * FROM users WHERE username = ? AND role = ?',
-            (username, role)
-        ).fetchone()
+        user = None
+
+        if role == 'student':
+            user = conn.execute('SELECT * FROM students WHERE email = ?', (email,)).fetchone()
+        elif role == 'teacher':
+            user = conn.execute('SELECT * FROM faculty WHERE email = ?', (email,)).fetchone()
+        
         conn.close()
 
         if user and check_password_hash(user['password'], password):
             session.clear()
-            session['user_id'] = user['id']
-            session['username'] = user['username']
-            session['role'] = user['role']
+            session['user_id'] = user['student_id' if role == 'student' else 'faculty_id']
+            session['name'] = user['name']
+            session['role'] = role
             return redirect(url_for('dashboard'))
         else:
-        
             flash('Invalid credentials or role. Please try again.', 'error')
             return redirect(url_for('login'))
 
@@ -73,34 +72,34 @@ def login():
 
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
-    """Handles user registration."""
+    """Handles dynamic signup for students and faculty."""
     if 'user_id' in session:
         return redirect(url_for('dashboard'))
 
     if request.method == 'POST':
-        username = request.form['username']
-        email = request.form['email']
-        password = request.form['password']
         role = request.form['role']
-
-        if not all([username, email, password, role]):
-            flash('All fields are required!', 'error')
-            return redirect(url_for('signup'))
-
-        hashed_password = generate_password_hash(password)
+        name = request.form['username'] 
+        email = request.form['email']
+        password = generate_password_hash(request.form['password'])
 
         conn = get_db_connection()
         try:
-            conn.execute(
-                'INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)',
-                (username, email, hashed_password, role)
-            )
+            if role == 'student':
+                conn.execute(
+                    'INSERT INTO students (name, email, password) VALUES (?, ?, ?)',
+                    (name, email, password)
+                )
+            elif role == 'teacher':
+                conn.execute(
+                    'INSERT INTO faculty (name, email, password) VALUES (?, ?, ?)',
+                    (name, email, password)
+                )
             conn.commit()
             flash('Account created successfully! You can now log in.', 'success')
             return redirect(url_for('login'))
         except sqlite3.IntegrityError:
-            flash('Username or email already exists.', 'error')
-            return redirect(url_for('signup'))
+            flash('An account with that email already exists.', 'error')
+            return redirect(url_for('signup')) 
         finally:
             conn.close()
 
@@ -113,7 +112,7 @@ def dashboard():
         return redirect(url_for('login'))
     
     user_info = {
-        'username': session.get('username'),
+        'name': session.get('name'),
         'role': session.get('role')
     }
     return render_template('dashboard.html', user=user_info)
@@ -124,6 +123,4 @@ def logout():
     session.clear()
     flash('You have been logged out.', 'success')
     return redirect(url_for('login'))
-
-
 
