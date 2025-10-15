@@ -2,17 +2,62 @@
 
 {% block title %}Dashboard{% endblock %}
 
+{% block body_class %}dashboard-layout{% endblock %}
+
 {% block content %}
-<div class="dashboard-container">
-    <div class="dashboard-card">
-        <div class="header">
-            <h1>Welcome, {{ user.name }}!</h1>
-            <a href="{{ url_for('logout') }}" class="btn-secondary">Logout</a>
+<div class="dashboard-wrapper">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h3>College Portal</h3>
         </div>
-        <div class="content">
+        <nav class="sidebar-nav">
+            <ul>
+
+                <li><a href="{{ url_for('dashboard') }}" class="active">Dashboard</a></li>
+                
+                {% if user.role == 'student' %}
+                <li><a href="#">Notices</a></li>
+                <li><a href="#">Attendance</a></li>
+                <li><a href="#">Marksheet</a></li>
+                <li><a href="#">Timetable</a></li>
+                {% elif user.role == 'teacher' %}
+                <li><a href="#">Manage Notices</a></li>
+                <li><a href="#">Manage Attendance</a></li>
+                <li><a href="#">Upload Marks</a></li>
+                <li><a href="#">Update Timetable</a></li>
+                {% endif %}
+                <li><a href="#">Profile</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="main-header">
+            <h2>Welcome, {{ user.name }}!</h2>
             <p>You are logged in as a <strong>{{ user.role.capitalize() }}</strong>.</p>
-            <p>This is dashboard.</p>
-        </div>
-    </div>
+        </header>
+
+        <section class="content-grid">
+            <div class="info-card">
+                <h4>Overall Attendance</h4>
+                <p class="stat">--%</p>
+                <small>Updated recently</small>
+            </div>
+            <div class="info-card">
+                <h4>Average Marks</h4>
+                <p class="stat">--</p>
+                <small>Across all subjects</small>
+            </div>
+            <div class="info-card full-span">
+                <h4>Latest Notice</h4>
+                <p>No new notices posted yet. Check back later for updates.</p>
+            </div>
+        </section>
+    </main>
 </div>
 {% endblock %}
+
