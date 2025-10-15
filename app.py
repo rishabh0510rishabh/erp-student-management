@@ -6,6 +6,7 @@ import os
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
 
+# --- Database Functions ---
 DATABASE = 'college.db'
 
 def get_db_connection():
@@ -44,7 +45,7 @@ def login():
         return redirect(url_for('dashboard'))
 
     if request.method == 'POST':
-        email = request.form['username'] 
+        email = request.form['email']
         password = request.form['password']
         role = request.form['role']
         
@@ -78,21 +79,29 @@ def signup():
 
     if request.method == 'POST':
         role = request.form['role']
-        name = request.form['username'] 
+        name = request.form['name']
         email = request.form['email']
         password = generate_password_hash(request.form['password'])
 
         conn = get_db_connection()
         try:
             if role == 'student':
+                roll_no = request.form['roll_no']
+                if not roll_no:
+                    flash('Roll Number is required for students.', 'error')
+                    return redirect(url_for('signup'))
                 conn.execute(
-                    'INSERT INTO students (name, email, password) VALUES (?, ?, ?)',
-                    (name, email, password)
+                    'INSERT INTO students (name, email, password, roll_no) VALUES (?, ?, ?, ?)',
+                    (name, email, password, roll_no)
                 )
             elif role == 'teacher':
+                department = request.form['department']
+                if not department:
+                    flash('Department is required for teachers.', 'error')
+                    return redirect(url_for('signup'))
                 conn.execute(
-                    'INSERT INTO faculty (name, email, password) VALUES (?, ?, ?)',
-                    (name, email, password)
+                    'INSERT INTO faculty (name, email, password, department) VALUES (?, ?, ?, ?)',
+                    (name, email, password, department)
                 )
             conn.commit()
             flash('Account created successfully! You can now log in.', 'success')
